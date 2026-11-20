@@ -1,0 +1,53 @@
+{
+ "_note": "Debach's title block and cover facts, as issued 11.18.26. Copy to a new job's working folder as project.json and change every value. Never the client's phone, email or home address; the site address is fine. No prices.",
+ "name": "The Debach Cottage",
+ "site": "105 Sunset Cove Lane, Speculator, NY",
+ "place": "Speculator, New York",
+ "owner": "Mike and Linda Debach",
+ "designer": "Mike Beganyi Design + Consulting",
+ "builder": "",
+ "engineer": {
+  "lines": [
+   "Jeff Hershberger, P.E.",
+   "Slick Timberworks & Engineering",
+   "slicktimber.com, 208-577-1570"
+  ],
+  "logo": "slick_ink.png",
+  "logo_ar": 1.180722891566265
+ },
+ "species": [
+  {
+   "name": "Eastern white pine",
+   "role": "Interior",
+   "grade": "Fresh sawn, boxed heart, No. 1"
+  },
+  {
+   "name": "Douglas fir",
+   "role": "Exterior",
+   "grade": "KD19, No. 1 and better, FOHC"
+  }
+ ],
+ "ext_material": "Material10",
+ "date": "11.18.26",
+ "revisions": [
+  [
+   "0",
+   "11.18.26",
+   "Issued for engineer review"
+  ]
+ ],
+ "drawn": "KJS",
+ "checked": "",
+ "model": "Debach-111826.ifc",
+ "cover": "cover.png",
+ "cover_notes": [
+  "Shop notes and the legend are on TF12, with the interior details.",
+  "Exterior framing, Douglas fir: TF14 to TF18.",
+  "Species and grades are in the title block on every sheet."
+ ],
+ "wall_note": "Walls in grey, to the face of the sheathing, from the Slick set (S-3.2): 3/4\" strapping, 2x8 framing, 5/8\" CDX.",
+ "buildup_note": [
+  "Wall and roof build-ups in grey, to the face of the sheathing, from the Slick set (S-3.2):",
+  "wall 3/4\" strapping, 2x8 framing, 5/8\" CDX; roof 3/4\" T&G, 14\" TJI, 5/8\" CDX."
+ ]
+}
