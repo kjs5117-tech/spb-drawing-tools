@@ -396,7 +396,7 @@ def cells(s, x, y, cols, vals, size=4.9, fam='serif', fill=INK, w=400):
         if tw(v, sz) * 1.1 > lim: print('cell too narrow:', repr(v), cw_)
         _t0(s, cx + (cw_ - 3 if anchor == 'end' else 0), y, v, size=sz, fam=fam, fill=fill, anchor=anchor, w=w)
 
-NO_SCREW = {'J18'} if L.get('tbs_fail') else set()   # the one plug no stocked TBS fits (probe_fail13: post D-4, brace foot)
+NO_SCREW = {L.get('kayle_fams', {}).get('J18', 'J18')} if L.get('tbs_fail') else set()   # the one plug no stocked TBS fits (probe_fail13: post D-4, brace foot)
 def joinery_pages(nums=('TF19', 'TF20')):
     pages = []
     def newpage(i):
@@ -524,12 +524,17 @@ def timber_page(num='TF21'):
     for p in L['plugs']: row(p['n'], f"Oak plug, {p['dia']} × {p['len']}", 'over a TBS screw, in a counterbore')
     for mm, n in L['tbs'].items(): row(n, f'Rothoblaas TBS 8 × {mm} mm')
     if L.get('tbs_fail'):                           # Kayle 11.19.26: "We will screw and plug this brace" (post D-4, J18)
-        row(L['tbs_fail'], 'Rothoblaas TBS 8 mm, length to suit', 'post D-4, brace foot, J18: screwed and plugged')
+        _fa = L.get('tbs_fail_at') or {}
+        _J = L.get('kayle_fams', {}).get('J18', 'J18')
+        row(L['tbs_fail'], 'Rothoblaas TBS 8 mm, length to suit', 'where no stocked length fits, screwed and plugged: ' + (', '.join(
+            ('post D-4, brace foot, ' + _J if w == 'D4' else f'{w}' + (f' ({n})' if n > 1 else '')) for w, n in sorted(_fa.items())) if _fa else f'post D-4, brace foot, {_J}'))
     _np = sum(p['n'] for p in L['plugs']); _ad = L.get('tbs_added') or {}
     _ADW = {'ridge into king post': 'from the ridge into the king posts'}
     _tj = sum(L['tbs'].values()) + (L.get('tbs_fail') or 0)
     row(_tj, 'TBS at the joints, in all', ', '.join([f'{_np} under the oak plugs'] + [f'{n} {_ADW.get(w, w)}' for w, n in sorted(_ad.items())])
         if _ad else 'one under each oak plug')   # 11.19.26: 272 here against 264 plugs; the 8 are ridge into king post
+    for sp in L.get('splines') or []:                # Jeff's redline, Dec 2 model
+        row(sp['n'], f"Oak spline, {sp['size']}", f"plate to dormer post, {sp['at']}; its pegs are in the oak pegs above")
     rods = sum(1 for o in L['other'] for _ in range(o['n']) if o['name'].startswith('All Thread'))
     row(rods, '3/4" threaded rod, 18-8 stainless', 'lengths to suit, 3 threads past the nut each end')
     row(sum(o['n'] for o in L['other'] if 'Washer' in o['name']), '3" × 3" × 1/4" plate washer, 18-8 stainless')

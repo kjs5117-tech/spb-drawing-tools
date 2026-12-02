@@ -27,8 +27,9 @@ import math
 _p2 = eng_screws.Placer._place
 def _place_toe(self, pl, placed):
     host = pl.get('host')
+    if host is None or 'dir' not in pl: return _p2(self, pl, placed)   # a plug with no timber round it (Dec 2 export)
     a = np.asarray(pl['dir'], float); a /= np.linalg.norm(a)
-    if host is not None and has(self.E[host]['name'], ('joist',)) and abs(a[2]) > 0.9:
+    if has(self.E[host]['name'], ('joist',)) and abs(a[2]) > 0.9:
         import pickle
         o = np.asarray(pl['c'], float) + a * (pl['len'] / 2)
         v = np.asarray(self.E[host]['v'], float); c = v.mean(0)

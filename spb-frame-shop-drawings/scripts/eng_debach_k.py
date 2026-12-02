@@ -43,7 +43,9 @@ JS = pickle.load(open(cache, 'rb')); JS.E = E
 import kctx as _kc; _kc.set_display(E, JS)
 import eng_screws, plumb_patch
 screws = eng_screws.place_all(E, JS)
+import kfix; print('D4 corner as tenon:', kfix.corner_tenon(JS))           # Dec 2 model: D4 read the other way round
 fams = ej.families(JS)
+import kfam; print('Kayle\'s joint types now:', kfam.bind(fams))               # numbering kept through a model change
 import kfix; print('J3 as tenon:', kfix.j3_tenon(JS, fams))                    # Kayle's cloud 11.19.26 (TF11)
 # Kayle 11.20.26: "can you just delete the screws on TF10": the ridge into king post screws are off
 # print('ridge into king post screws:', kfix.ridge_kp_screws(E, JS, screws))

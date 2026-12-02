@@ -21,7 +21,9 @@ Fr.YL = sorted(_BN); Fr.YN = dict(_BN)
 JS = pickle.load(open(os.path.join(J, 'joints.pkl'), 'rb')); JS.E = E
 import kctx as _kc; _kc.set_display(E, JS)
 screws = eng_screws.place_all(E, JS)
+import kfix; print('D4 corner as tenon:', kfix.corner_tenon(JS))           # Dec 2 model: D4 read the other way round
 fams = ej.families(JS)
+import kfam; KF = kfam.bind(fams)                                              # numbering kept through a model change
 import kfix; print('J3 as tenon:', kfix.j3_tenon(JS, fams))                    # Kayle's cloud 11.19.26 (TF11)
 # Kayle 11.20.26: "can you just delete the screws on TF10": the ridge into king post screws are off
 # print('ridge into king post screws:', kfix.ridge_kp_screws(E, JS, screws))
@@ -42,7 +44,7 @@ for f in fams:
         tb = Counter(s['mm'] for jj in js for s in jj.get('tbs', []))
         F['rows'].append(dict(
             var=j['var'] or '', n=len(js), timber=E[j['B']]['dname'], into=sorted({E[jj['A']]['dname'] for jj in js}),
-            joint=KAYLE_JOINT.get(f['id'], lambda t: t)(summary(j).split(', (')[0] if j['kind'] != 'bearing' else 'bears on'),
+            joint=KAYLE_JOINT.get(next((o for o, n in KF.items() if n == f['id']), None), lambda t: t)(summary(j).split(', (')[0] if j['kind'] != 'bearing' else 'bears on'),
             pegs=(f"({len(pg)}) {frac(pg[0]['peg']['dia'], '')} oak" if pg else ''),
             edge=', '.join(sorted({frac(p['edge'], '') for p in pg if p['edge'] is not None})),
             relish=', '.join(sorted({frac(p['relish'], '') for p in pg if p['relish'] is not None})),
@@ -50,6 +52,7 @@ for f in fams:
             at=sorted({where(jj['at']) for jj in js})))
     out['families'].append(F)
 out['counts']['joints'] = len(JS.joints)
+out['kayle_fams'] = KF
 # timbers grouped: name, size, species, length
 grp = defaultdict(list)
 for k, e in enumerate(E):
@@ -67,11 +70,22 @@ plugs = Counter((p['dia'], p['len']) for p in JS.plugs if not p.get('twin'))
 out['pegs'] = [dict(n=n, dia=frac(d), len=frac(l)) for (d, l), n in sorted(pegs.items(), key=lambda t: -t[1])]
 out['plugs'] = [dict(n=n, dia=frac(d), len=frac(l)) for (d, l), n in sorted(plugs.items(), key=lambda t: -t[1])]
 out['tbs'] = dict(sorted(Counter(s['mm'] for s in screws if s['ok']).items()))
-out['tbs_fail'] = sum(1 for s in screws if not s['ok'])
+out['tbs_fail'] = sum(1 for s in screws if not s['ok'] and s.get('host') is not None)   # no stocked length fits: screwed, length to suit
+out['tbs_fail_at'] = dict(Counter(where(JS.plugs[s['plug']]['c']) for s in screws if not s['ok'] and s.get('host') is not None))
+out['plugs_loose'] = [where(JS.plugs[s['plug']]['c']) for s in screws if not s['ok'] and s.get('host') is None]   # a plug with no timber round it: a model slip, no screw
+_lp = Counter((JS.plugs[s['plug']]['dia'], JS.plugs[s['plug']]['len']) for s in screws if not s['ok'] and s.get('host') is None)
+for r in out['plugs']:                              # not cut, so not counted (Dec 2 model: 4 plugs in the air above the C2, C3 joists)
+    r['n'] -= sum(n for (d, l), n in _lp.items() if frac(d) == r['dia'] and frac(l) == r['len'])
 out['tbs_added'] = dict(Counter(s['added'] for s in screws if s['ok'] and s.get('added')))   # screws with no plug over them
 out['other'] = [dict(name=n, dia=frac(d), len=frac(l), n=c) for (n, d, l), c in
                 Counter((o['name'], o['dia'], o['len']) for o in JS.other).items()]
 out['extras'] = dict(Counter((x['name'] or '') for x in X))
+# Jeff's redline (Dec 2 model): oak splines at the plate to dormer post joints, as cadwork exports them (named "spline")
+_sp = defaultdict(list)
+for x in X:
+    if has(x['name'] or '', ('spline',)):
+        d = sorted(np.ptp(np.asarray(x['v'], float), axis=0)); _sp[tuple(round(v * 16) / 16 for v in d)].append(where(np.asarray(x['v'], float).mean(0)))
+out['splines'] = [dict(n=len(w), size=' × '.join(frac(v, '') for v in k[:-1]) + ' × ' + frac(k[-1]), at=', '.join(sorted(set(w)))) for k, w in _sp.items()]
 json.dump(out, open(OUT, 'w'), indent=1, default=str)
 print('fams', len(fams), 'joints', len(JS.joints), 'timber rows', len(out['timbers']), 'tbs', out['tbs'], 'fail', out['tbs_fail'])
 print(out['pegs'], out['plugs'], out['other'], out['extras'])

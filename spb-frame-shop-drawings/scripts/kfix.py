@@ -22,11 +22,12 @@ def fill_mortise(E):
     return True
 
 def j3_tenon(JS, fams):
+    import kfam
     """TF11: "THIS IS A TENON THOUGH". The plates sit on the posts at B2, B3, D2, D3 and each post has a tenon
     up into the plate's end: 2" x 5", 4" long, from the post's own solid. Call J3 that, not a milled housing."""
     E = JS.E; n = 0
     for f in fams:
-        if f['id'] != 'J3': continue
+        if f['id'] != kfam.cur('J3'): continue
         for js in f['kinds']:
             for j in js:
                 vA = np.asarray(E[j['A']]['v'], float); zb = float(np.asarray(E[j['B']]['v'])[:, 2].min())
@@ -72,3 +73,37 @@ def ridge_kp_screws(E, JS, screws, gap=2.0):
             if ok: j['tbs'].append(s)
     screws.extend(add)
     return [(E[s['host']]['pn'], E[s['into']]['pn'], s['mm'], round(s['embed'], 2), s['ok']) for s in add]
+
+def corner_tenon(JS):
+    """Corner post tops B1, B4, D1, D4 (Dec 2 model): each plate end has a 2" x 3 3/4" half tenon, 4" long, down into
+    its corner post, with one peg. The joint reader read D4 the other way round (the post seated into the plate, a
+    through housing). Its geometry matches the other three, so draw it as they are drawn: a copy of its mirror twin's
+    reading at B4 (same plate, same numbers), kept on D4's own timbers and its own peg."""
+    import copy
+    E = JS.E
+    nm = lambda i: (E[i].get('dname') or E[i]['name']).lower()
+    ten = [j for js in JS.kinds for j in js if j['kind'] == 'tenon' and nm(j['A']) == 'plate' and nm(j['B']) == 'post'
+           and len(j['pegs']) == 1 and abs(j['thick'] - 2) < .01 and j['depth'] == 4.0]
+    if not ten: return 0
+    n = 0
+    for ki, js in enumerate(list(JS.kinds)):
+        for j in list(js):
+            if not (j['kind'] == 'seat' and j['thru'] and nm(j['A']) == 'post' and nm(j['B']) == 'plate' and len(j['pegs']) == 1): continue
+            at = np.asarray(j['pegs'][0]['at'], float)                       # matched by the peg: the same at all four
+            d = lambda t: np.linalg.norm(np.asarray(t['pegs'][0]['at'], float) * [-1, 1, 1] - at)
+            twin = min(ten, key=d)
+            if d(twin) > 0.25: continue
+            if E[twin['A']].get('pn') != E[j['B']].get('pn'): continue
+            new = copy.deepcopy(twin)
+            new['A'], new['B'] = j['B'], j['A']
+            for k in ('at', 'face_pt'):
+                new[k] = np.asarray(twin[k], float) * [-1, 1, 1]
+            pg = new['pegs'][0]; own = j['pegs'][0]
+            pg['peg'], pg['at'] = own['peg'], own['at']
+            j.clear(); j.update(new)
+            del js[next(i for i, x in enumerate(js) if x is j)]
+            home = next(k for k in JS.kinds if any(x is twin for x in k))
+            home.append(j)
+            n += 1
+    JS.kinds[:] = [js for js in JS.kinds if js]
+    return n

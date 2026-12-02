@@ -62,7 +62,8 @@ def gather_near(ctx, l, V, sc, lp, slab, ink, box):
         js_ = sorted(js, key=free); j = js_[0]
         words = joint_words(j)
         if not words: continue
-        if fam in ('J11', 'J49'):         # Kayle 11.19.26: "those are just opposing birdsmouthed rafters"
+        import kfam
+        if fam in (kfam.cur('J11'), kfam.cur('J49')):         # Kayle 11.19.26: "those are just opposing birdsmouthed rafters"
             words = ', '.join(['opposing birdsmouthed rafters'] + words.split(', ')[1:])
         a = V.world(np.asarray(j['at']))[0]
         ats = [tuple(float(c) for c in V.world(np.asarray(q['at']))[0]) for q in js_]
